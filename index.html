@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>NIKHILH4X · Garena SSO OTP Console</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --bg-glow: radial-gradient(circle at 18% 12%, rgba(225, 29, 72, 0.16), transparent 42%),
+                 radial-gradient(circle at 85% 88%, rgba(59, 130, 246, 0.10), transparent 45%);
+      --surface: #121722;
+      --surface-2: #181f2e;
+      --surface-hover: #1e273a;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f3f6fc;
+      --text-muted: #98a4b8;
+      --text-dim: #6e7b91;
+      --accent: #e11d48;
+      --accent-hover: #be123c;
+      --accent-soft: rgba(225, 29, 72, 0.14);
+      --secondary-btn: #334155;
+      --secondary-btn-hover: #475569;
+      --ok: #10b981;
+      --ok-soft: rgba(16, 185, 129, 0.12);
+      --ok-border: rgba(16, 185, 129, 0.35);
+      --err: #f43f5e;
+      --err-soft: rgba(244, 63, 94, 0.12);
+      --err-border: rgba(244, 63, 94, 0.35);
+      --warn: #f59e0b;
+      --shadow: 0 24px 64px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25);
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-glow: radial-gradient(circle at 15% 10%, rgba(225, 29, 72, 0.08), transparent 42%),
+                 radial-gradient(circle at 85% 90%, rgba(37, 99, 235, 0.07), transparent 45%);
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --surface-hover: #f1f5f9;
+      --border: rgba(15, 23, 42, 0.10);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --accent: #c9242c;
+      --accent-hover: #a81c23;
+      --accent-soft: rgba(201, 36, 44, 0.10);
+      --secondary-btn: #4b5563;
+      --secondary-btn-hover: #374151;
+      --shadow: 0 20px 50px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100%; }
+
+    body {
+      background: var(--bg);
+      background-image: var(--bg-glow);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Navigation */
+    .topbar {
+      width: 100%;
+      border-bottom: 1px solid var(--border);
+      background: rgba(18, 23, 34, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    html[data-theme="light"] .topbar {
+      background: rgba(255, 255, 255, 0.85);
+    }
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), #9f1239);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 6px 16px rgba(225, 29, 72, 0.28);
+      flex-shrink: 0;
+    }
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+    .brand-name {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warn);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+    }
+    .dot.online {
+      background: var(--ok);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.20);
+    }
+    .dot.offline {
+      background: var(--err);
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.20);
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .icon-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    /* Main Layout */
+    .main-wrap {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: 32px 16px 40px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 470px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 22px 24px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface-2);
+    }
+    .garena-logo {
+      height: 30px;
+      width: auto;
+      display: block;
+    }
+    .owner-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #fb7185;
+      border: 1px solid rgba(225, 29, 72, 0.28);
+    }
+    html[data-theme="light"] .owner-tag {
+      color: var(--accent);
+    }
+
+    .card-body {
+      padding: 24px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+    .subtitle {
+      margin: 0 0 20px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+    }
+    .field-label .req {
+      color: var(--accent);
+      margin-right: 4px;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+    .input-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      pointer-events: none;
+      display: flex;
+    }
+    input[type="email"] {
+      width: 100%;
+      padding: 13px 14px 13px 40px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14.5px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+    input[type="email"]::placeholder {
+      color: var(--text-dim);
+    }
+    input[type="email"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      background: var(--surface);
+    }
+
+    .hint {
+      margin: 9px 0 20px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-dim);
+    }
+
+    .btn-stack {
+      display: grid;
+      gap: 10px;
+    }
+    .btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, transform 0.08s, border-color 0.15s, opacity 0.15s;
+    }
+    .btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+    .btn:disabled {
+      opacity: 0.58;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(225, 29, 72, 0.25);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+    .btn-secondary {
+      background: var(--secondary-btn);
+      border-color: var(--border-strong);
+      color: #fff;
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--secondary-btn-hover);
+    }
+
+    .status-box {
+      display: none;
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .status-box.ok {
+      display: block;
+      background: var(--ok-soft);
+      border: 1px solid var(--ok-border);
+      color: var(--ok);
+    }
+    .status-box.err {
+      display: block;
+      background: var(--err-soft);
+      border: 1px solid var(--err-border);
+      color: var(--err);
+    }
+
+    .limits-bar {
+      margin-top: 20px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+    .limit-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .limit-val {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .limit-key {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .legal {
+      margin: 18px 0 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-dim);
+      text-align: center;
+    }
+    .legal button {
+      background: none;
+      border: 0;
+      padding: 0;
+      font: inherit;
+      color: #60a5fa;
+      cursor: pointer;
+    }
+    html[data-theme="light"] .legal button {
+      color: #2563eb;
+    }
+    .legal button:hover {
+      text-decoration: underline;
+    }
+
+    .card-footer {
+      padding: 12px 24px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-dim);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .card-footer code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--surface);
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+    }
+
+    /* Modals */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(5, 8, 14, 0.72);
+      backdrop-filter: blur(5px);
+    }
+    .overlay.show {
+      display: flex;
+    }
+    .modal {
+      width: 100%;
+      max-width: 660px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+    .modal.verify-modal {
+      max-width: 410px;
+    }
+    .modal.legal-modal {
+      height: min(80vh, 720px);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .modal-head h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .close-x {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .close-x:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .modal-body-iframe {
+      flex: 1;
+      background: #fff;
+      min-height: 0;
+    }
+    .modal-body-iframe iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    /* Verification Slider */
+    .verify-body {
+      padding: 20px;
+    }
+    .verify-hint {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+    .slider-track {
+      position: relative;
+      height: 52px;
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    .slider-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      background: var(--accent-soft);
+      pointer-events: none;
+    }
+    .slider-target {
+      position: absolute;
+      top: 7px;
+      bottom: 7px;
+      width: 42px;
+      margin-left: -21px;
+      left: 50%;
+      border: 2px dashed rgba(225, 29, 72, 0.55);
+      border-radius: 7px;
+      pointer-events: none;
+      display: none;
+    }
+    .slider-label {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+    .slider-handle {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: 44px;
+      height: 42px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      cursor: grab;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .slider-track.dragging .slider-handle {
+      cursor: grabbing;
+    }
+    .slider-track.ok .slider-handle {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #fff;
+    }
+    .slider-track.ok .slider-fill {
+      background: var(--ok-soft);
+    }
+    .slider-track.ok .slider-label {
+      color: var(--ok);
+    }
+    .slider-track.bad .slider-handle {
+      border-color: var(--err);
+      color: var(--err);
+    }
+    .slider-track.bad .slider-label {
+      color: var(--err);
+    }
+
+    .verify-actions {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+    .refresh-link {
+      background: none;
+      border: 0;
+      padding: 4px 6px;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+    .refresh-link:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    @media (max-width: 520px) {
+      .pill-status .status-label { display: none; }
+      .card-body { padding: 20px 18px; }
+      .card-header, .card-footer { padding-left: 18px; padding-right: 18px; }
+      .limits-bar { grid-template-columns: 1fr; text-align: left; }
+      .limit-item { flex-direction: row; justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-lockup">
+        <div class="brand-mark">NH</div>
+        <div class="brand-text">
+          <span class="brand-name">NIKHILH4X</span>
+          <span class="brand-sub">SSO · OTP Console</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="pill-status" id="backend-pill" title="Backend status">
+          <span class="dot" id="backend-dot"></span>
+          <span class="status-label" id="backend-text">Checking backend…</span>
+        </div>
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle theme">Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <section class="card" aria-label="NIKHILH4X OTP Request Form">
+      <div class="card-header">
+        <img class="garena-logo" src="logo.svg" alt="Garena" onerror="this.style.display='none'">
+        <span class="owner-tag">NIKHILH4X</span>
+      </div>
+
+      <div class="card-body">
+        <h1>Send Single Unsubscribe OTP</h1>
+        <p class="subtitle">
+          Enter your Garena-linked email address to request a single unsubscribe OTP or an in-game OTP.
+        </p>
+
+        <form id="otp-form" autocomplete="off" novalidate>
+          <label class="field-label" for="email-input">
+            <span><span class="req">*</span>Email Address</span>
+          </label>
+          <div class="input-wrap">
+            <span class="input-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+              </svg>
+            </span>
+            <input type="email" name="email" id="email-input" placeholder="name@example.com" autocomplete="email" required>
+          </div>
+          <p class="hint">
+            Your email is required for Garena account recovery. Unauthorized Gmail addresses are normalized following Gmail standards.
+          </p>
+
+          <div class="btn-stack">
+            <button type="button" class="btn btn-primary" id="unsub-btn">
+              Send Single Unsubscribe OTP
+            </button>
+            <button type="button" class="btn btn-secondary" id="platform-btn">
+              Send In-game OTP
+            </button>
+          </div>
+        </form>
+
+        <div class="status-box" id="status-box" role="status" aria-live="polite"></div>
+
+        <div class="limits-bar" id="limits-bar">
+          <div class="limit-item">
+            <span class="limit-val" id="lim-cooldown">60s</span>
+            <span class="limit-key">Cooldown</span>
+          </div>
+          <div class="limit-item">
+            <span class="limit-val" id="lim-email">3 / hr</span>
+            <span class="limit-key">Per Email</span>
+          </div>
+          <div class="limit-item">
+            <span class="limit-val" id="lim-window">24h</span>
+            <span class="limit-key">OTP Window</span>
+          </div>
+        </div>
+
+        <p class="legal">
+          By requesting an OTP, you agree to the
+          <button type="button" data-legal="terms">Terms of Service</button>
+          and
+          <button type="button" data-legal="privacy">Privacy Policy</button>.
+        </p>
+      </div>
+
+      <footer class="card-footer">
+        <span>Powered by <strong>NIKHILH4X</strong></span>
+        <code>SSO OTP Gateway</code>
+      </footer>
+    </section>
+  </main>
+
+  <!-- Verification Modal -->
+  <div class="overlay" id="verify-overlay" aria-hidden="true">
+    <div class="modal verify-modal" role="dialog" aria-modal="true" aria-labelledby="verify-title">
+      <div class="modal-head">
+        <h3 id="verify-title">Verification Required</h3>
+        <button type="button" class="close-x" id="verify-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="verify-body">
+        <p class="verify-hint" id="verify-hint">Drag the slider into the highlighted target box to continue.</p>
+        <div class="slider-track" id="slider-track">
+          <div class="slider-fill" id="slider-fill"></div>
+          <div class="slider-target" id="slider-target"></div>
+          <div class="slider-label" id="slider-label">Slide to target</div>
+          <div class="slider-handle" id="slider-handle" role="slider" tabindex="0" aria-label="Verification slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14"/><path d="m13 5 7 7-7 7"/>
+            </svg>
+          </div>
+        </div>
+        <div class="verify-actions">
+          <span id="verify-state">Loading challenge…</span>
+          <button type="button" class="refresh-link" id="refresh-challenge">New challenge</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Legal Modal -->
+  <div class="overlay" id="legal-overlay" aria-hidden="true">
+    <div class="modal legal-modal" role="dialog" aria-modal="true" aria-labelledby="legal-title">
+      <div class="modal-head">
+        <h3 id="legal-title">Legal</h3>
+        <button type="button" class="close-x" id="legal-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body-iframe">
+        <iframe id="legal-frame" src="about:blank" title="Legal document"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const LEGAL_URLS = {
+        terms: ["Terms of Service", "https://content.garena.com/legal/tos/india_tos_en.html"],
+        privacy: ["Privacy Policy", "https://content.garena.com/legal/pp/pp_en.html"]
+      };
+      const DAY_MS = 24 * 60 * 60 * 1000;
+
+      const emailInput = document.getElementById("email-input");
+      const platformBtn = document.getElementById("platform-btn");
+      const unsubBtn = document.getElementById("unsub-btn");
+      const statusBox = document.getElementById("status-box");
+      const backendDot = document.getElementById("backend-dot");
+      const backendText = document.getElementById("backend-text");
+
+      // Theme persistence
+      const themeToggle = document.getElementById("theme-toggle");
+      const savedTheme = localStorage.getItem("nikhilh4x-theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      }
+      themeToggle.addEventListener("click", function () {
+        const current = document.documentElement.getAttribute("data-theme") || "dark";
+        const next = current === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        try { localStorage.setItem("nikhilh4x-theme", next); } catch (e) {}
+      });
+
+      function showStatus(msg, kind) {
+        statusBox.textContent = msg;
+        statusBox.className = "status-box " + kind;
+      }
+
+      function clearStatus() {
+        statusBox.className = "status-box";
+        statusBox.textContent = "";
+      }
+
+      function normalizeEmail(mail) {
+        const m = String(mail || "").trim().toLowerCase();
+        const at = m.lastIndexOf("@");
+        if (at < 0) return m;
+        let local = m.slice(0, at);
+        let domain = m.slice(at + 1);
+        if (domain === "gmail.com" || domain === "googlemail.com") {
+          local = local.split("+")[0].replace(/\./g, "");
+          domain = "gmail.com";
+        }
+        return local + "@" + domain;
+      }
+
+      function sentKey(type, mail) {
+        return "nikhilh4x-otp:" + type + ":" + normalizeEmail(mail);
+      }
+
+      function sentRecently(type, mail) {
+        try {
+          const ts = parseInt(localStorage.getItem(sentKey(type, mail)) || "0", 10);
+          return ts && (Date.now() - ts) < DAY_MS;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      // Check backend health on load
+      async function checkHealth() {
+        try {
+          const res = await fetch("/api/health", { method: "GET" });
+          const data = await res.json();
+          if (res.ok && data && data.ok) {
+            backendDot.className = "dot online";
+            backendText.textContent = "Backend Online";
+            if (data.limits) {
+              if (data.limits.cooldown_seconds) {
+                document.getElementById("lim-cooldown").textContent = data.limits.cooldown_seconds + "s";
+              }
+              if (data.limits.email_per_hour) {
+                document.getElementById("lim-email").textContent = data.limits.email_per_hour + " / hr";
+              }
+              if (data.limits.one_otp_per_email_hours) {
+                document.getElementById("lim-window").textContent = data.limits.one_otp_per_email_hours + "h";
+              }
+            }
+          } else {
+            backendDot.className = "dot offline";
+            backendText.textContent = "Backend Degraded";
+          }
+        } catch (err) {
+          backendDot.className = "dot offline";
+          backendText.textContent = "Backend Offline";
+        }
+      }
+      checkHealth();
+
+      // Verification modal & interactive slider
+      const verifyOverlay = document.getElementById("verify-overlay");
+      const verifyClose = document.getElementById("verify-close");
+      const sliderTrack = document.getElementById("slider-track");
+      const sliderFill = document.getElementById("slider-fill");
+      const sliderTarget = document.getElementById("slider-target");
+      const sliderLabel = document.getElementById("slider-label");
+      const sliderHandle = document.getElementById("slider-handle");
+      const verifyState = document.getElementById("verify-state");
+      const refreshChallengeBtn = document.getElementById("refresh-challenge");
+
+      let pendingType = "platform";
+      let currentChallenge = null;
+      let dragging = false;
+      let startX = 0;
+      let startLeft = 4;
+      let verifying = false;
+
+      function resetSliderVisual(message) {
+        sliderTrack.classList.remove("dragging", "ok", "bad");
+        sliderHandle.style.left = "4px";
+        sliderFill.style.width = "0px";
+        sliderHandle.setAttribute("aria-valuenow", "0");
+        sliderLabel.textContent = message || "Slide to target";
+      }
+
+      async function loadChallenge() {
+        currentChallenge = null;
+        sliderTarget.style.display = "none";
+        verifyState.textContent = "Loading challenge…";
+        resetSliderVisual("Loading…");
+        try {
+          const res = await fetch("/api/captcha/challenge");
+          const data = await res.json();
+          if (!res.ok || !data || !data.ok) {
+            verifyState.textContent = "Failed to load challenge.";
+            resetSliderVisual("Unavailable");
+            return;
+          }
+          if (!data.required) {
+            closeVerifyModal();
+            await submitOtpRequest(pendingType, "");
+            return;
+          }
+          currentChallenge = data;
+          const targetPct = Math.max(10, Math.min(90, Number(data.target) || 50));
+          sliderTarget.style.left = targetPct + "%";
+          sliderTarget.style.display = "block";
+          verifyState.textContent = "Drag handle into dashed box";
+          resetSliderVisual("Slide to target");
+        } catch (err) {
+          verifyState.textContent = "Network error loading challenge.";
+          resetSliderVisual("Retry");
+        }
+      }
+
+      function openVerifyFlow(type) {
+        const mail = emailInput.value.trim();
+        if (!mail || !emailInput.checkValidity()) {
+          showStatus("Please enter a valid email address first.", "err");
+          emailInput.focus();
+          return;
+        }
+        if (sentRecently(type, mail)) {
+          showStatus("An OTP of this type was already sent to this email in the last 24 hours.", "err");
+          return;
+        }
+        clearStatus();
+        pendingType = type;
+        verifyOverlay.classList.add("show");
+        verifyOverlay.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+        loadChallenge();
+      }
+
+      function closeVerifyModal() {
+        verifyOverlay.classList.remove("show");
+        verifyOverlay.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+        dragging = false;
+      }
+
+      async function verifySliderPosition(pct) {
+        if (!currentChallenge || verifying) return;
+        verifying = true;
+        verifyState.textContent = "Verifying…";
+        try {
+          const res = await fetch("/api/captcha/verify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              challenge: currentChallenge.challenge,
+              x: Math.round(pct)
+            })
+          });
+          const data = await res.json();
+          if (res.ok && data && data.ok && data.token) {
+            sliderTrack.classList.add("ok");
+            sliderLabel.textContent = "Verified";
+            verifyState.textContent = "Verification passed";
+            const token = data.token;
+            const type = pendingType;
+            setTimeout(function () {
+              closeVerifyModal();
+              verifying = false;
+              submitOtpRequest(type, token);
+            }, 350);
+          } else {
+            sliderTrack.classList.add("bad");
+            sliderLabel.textContent = "Missed target — try again";
+            verifyState.textContent = (data && data.error) ? data.error : "Position mismatch";
+            setTimeout(function () {
+              verifying = false;
+              loadChallenge();
+            }, 700);
+          }
+        } catch (err) {
+          verifying = false;
+          sliderTrack.classList.add("bad");
+          verifyState.textContent = "Verification request failed.";
+        }
+      }
+
+      function getTrackBounds() {
+        const minLeft = 4;
+        const maxLeft = Math.max(minLeft, sliderTrack.clientWidth - sliderHandle.offsetWidth - 4);
+        return { minLeft, maxLeft };
+      }
+
+      sliderHandle.addEventListener("pointerdown", function (e) {
+        if (!currentChallenge || verifying) return;
+        dragging = true;
+        startX = e.clientX;
+        startLeft = parseFloat(sliderHandle.style.left || "4");
+        sliderTrack.classList.add("dragging");
+        sliderHandle.setPointerCapture(e.pointerId);
+      });
+
+      sliderHandle.addEventListener("pointermove", function (e) {
+        if (!dragging) return;
+        const { minLeft, maxLeft } = getTrackBounds();
+        const nextLeft = Math.max(minLeft, Math.min(maxLeft, startLeft + (e.clientX - startX)));
+        sliderHandle.style.left = nextLeft + "px";
+        sliderFill.style.width = (nextLeft + sliderHandle.offsetWidth / 2) + "px";
+        const pct = maxLeft > minLeft ? ((nextLeft - minLeft) / (maxLeft - minLeft)) * 100 : 0;
+        sliderHandle.setAttribute("aria-valuenow", String(Math.round(pct)));
+      });
+
+      sliderHandle.addEventListener("pointerup", function () {
+        if (!dragging) return;
+        dragging = false;
+        sliderTrack.classList.remove("dragging");
+        const { minLeft, maxLeft } = getTrackBounds();
+        const currentLeft = parseFloat(sliderHandle.style.left || "4");
+        const pct = maxLeft > minLeft ? ((currentLeft - minLeft) / (maxLeft - minLeft)) * 100 : 0;
+        verifySliderPosition(pct);
+      });
+
+      refreshChallengeBtn.addEventListener("click", loadChallenge);
+      verifyClose.addEventListener("click", closeVerifyModal);
+      verifyOverlay.addEventListener("click", function (e) {
+        if (e.target === verifyOverlay) closeVerifyModal();
+      });
+
+      async function submitOtpRequest(type, captchaToken) {
+        const mail = emailInput.value.trim();
+        const activeBtn = type === "platform" ? platformBtn : unsubBtn;
+        const origText = activeBtn.textContent;
+
+        platformBtn.disabled = true;
+        unsubBtn.disabled = true;
+        activeBtn.textContent = "Sending OTP…";
+
+        try {
+          const res = await fetch("/api/send-otp", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              email: mail,
+              type: type,
+              captcha: captchaToken
+            })
+          });
+          const data = await res.json();
+          if (res.ok && data && data.ok) {
+            try { localStorage.setItem(sentKey(type, mail), String(Date.now())); } catch (e) {}
+            const label = type === "platform" ? "In-game OTP" : "Single Unsubscribe OTP";
+            showStatus(label + " request accepted for " + mail + ". Check your inbox.", "ok");
+          } else {
+            showStatus((data && data.error) || "Request failed. Please try again.", "err");
+          }
+        } catch (err) {
+          showStatus("Network error communicating with backend. Please check your connection.", "err");
+        } finally {
+          activeBtn.textContent = origText;
+          platformBtn.disabled = false;
+          unsubBtn.disabled = false;
+        }
+      }
+
+      platformBtn.addEventListener("click", function () { openVerifyFlow("platform"); });
+      unsubBtn.addEventListener("click", function () { openVerifyFlow("unsubscribe"); });
+      document.getElementById("otp-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        openVerifyFlow("unsubscribe");
+      });
+
+      // Legal modal
+      const legalOverlay = document.getElementById("legal-overlay");
+      const legalFrame = document.getElementById("legal-frame");
+      const legalTitle = document.getElementById("legal-title");
+      document.querySelectorAll("[data-legal]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const item = LEGAL_URLS[btn.getAttribute("data-legal")];
+          if (!item) return;
+          legalTitle.textContent = item[0];
+          legalFrame.src = item[1];
+          legalOverlay.classList.add("show");
+          legalOverlay.setAttribute("aria-hidden", "false");
+          document.body.style.overflow = "hidden";
+        });
+      });
+      function closeLegal() {
+        legalOverlay.classList.remove("show");
+        legalOverlay.setAttribute("aria-hidden", "true");
+        legalFrame.src = "about:blank";
+        document.body.style.overflow = "";
+      }
+      document.getElementById("legal-close").addEventListener("click", closeLegal);
+      legalOverlay.addEventListener("click", function (e) {
+        if (e.target === legalOverlay) closeLegal();
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          closeVerifyModal();
+          closeLegal();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
